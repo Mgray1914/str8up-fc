@@ -195,7 +195,7 @@ const PredictionDetails = ({ predictionId }) => {
                 <a href="#" className=" inline-block">
                   <img
                     src="/images/back.svg"
-                    alt="Baltimore Ravens Logo"
+                    alt={predictionDetail?.team1?.name || "Team 1"}
                     onClick={() => router.back()}
                   />
                 </a>
@@ -243,9 +243,9 @@ const PredictionDetails = ({ predictionId }) => {
                         src={
                           predictionDetail?.team1?.image
                             ? `${process.env.NEXT_PUBLIC_IMAGE_URL}${predictionDetail?.team1?.image}`
-                            : "/images/cowboys.svg"
+                            : "/images/team-placeholder.svg"
                         }
-                        alt="Baltimore Ravens Logo"
+                        alt={predictionDetail?.team1?.name || "Team 1"}
                         className="w-full h-full"
                       />
                     </div>
@@ -264,9 +264,9 @@ const PredictionDetails = ({ predictionId }) => {
                         src={
                           predictionDetail?.team2?.image
                             ? `${process.env.NEXT_PUBLIC_IMAGE_URL}${predictionDetail?.team2?.image}`
-                            : "/images/eagles.svg"
+                            : "/images/team-placeholder.svg"
                         }
-                        alt="Atlanta Falcons Logo"
+                        alt={predictionDetail?.team2?.name || "Team 2"}
                         className="w-full h-full"
                       />
                     </div>

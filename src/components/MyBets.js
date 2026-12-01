@@ -57,7 +57,7 @@ const MyBets = () => {
       <div className="container mx-auto px-2">
         <div className="pt-[30px] flex gap-4 items-center">
           <a onClick={() => router.back()} className="cursor-pointer">
-            <img src="/images/back.svg" alt="Baltimore Ravens Logo" />
+            <img src="/images/back.svg" alt="Back" />
           </a>
           <h3 className="sectionHeading">{type} Bets</h3>
         </div>
