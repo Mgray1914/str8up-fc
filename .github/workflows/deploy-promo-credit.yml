@@ -1,0 +1,112 @@
+name: Deploy PromoCredit (Arbitrum)
+
+# Runs when a deploy branch is pushed:
+#   deploy/arbitrum-sepolia -> Arbitrum Sepolia (testnet, 421614)
+#   deploy/arbitrum         -> Arbitrum One (mainnet, 42161)
+# The result is committed back to that branch as wc-credits/deployments/<network>.json.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions):
+#   ARBITRUM_DEPLOYER_KEY  required: private key of the dedicated Arbitrum promo wallet
+#   ARBITRUM_SEPOLIA_RPC   optional: testnet RPC (defaults to the public Arbitrum one)
+#   ARBITRUM_RPC           optional: mainnet RPC (defaults to the public Arbitrum one)
+#   ETHERSCAN_API_KEY      optional: verifies the source on Arbiscan when set
+
+on:
+  push:
+    branches: [deploy/arbitrum-sepolia, deploy/arbitrum]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-promo-credit-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+    # Don't redeploy when the job's own result commit lands.
+    if: ${{ !contains(github.event.head_commit.message, '[deploy-result]') }}
+    defaults:
+      run:
+        working-directory: wc-credits
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Pick network
+        run: |
+          case "${GITHUB_REF_NAME}" in
+            deploy/arbitrum-sepolia) echo "NETWORK=arbitrumSepolia" >> "$GITHUB_ENV" ;;
+            deploy/arbitrum)         echo "NETWORK=arbitrum" >> "$GITHUB_ENV" ;;
+            *) echo "Unknown deploy branch ${GITHUB_REF_NAME}"; exit 1 ;;
+          esac
+
+      - name: Install
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Contract tests
+        run: npx hardhat test
+
+      - name: Check deployer balance
+        env:
+          PROMO_DEPLOYER_KEY: ${{ secrets.ARBITRUM_DEPLOYER_KEY }}
+          ARBITRUM_SEPOLIA_RPC: ${{ secrets.ARBITRUM_SEPOLIA_RPC }}
+          ARBITRUM_RPC: ${{ secrets.ARBITRUM_RPC }}
+        run: |
+          if [ -z "$PROMO_DEPLOYER_KEY" ]; then echo "::error::Secret ARBITRUM_DEPLOYER_KEY is not set"; exit 1; fi
+          cat > scripts/_balance.cjs <<'EOF'
+          const hre = require("hardhat");
+          (async () => {
+            const [s] = await hre.ethers.getSigners();
+            const { chainId } = await hre.ethers.provider.getNetwork();
+            const bal = await hre.ethers.provider.getBalance(s.address);
+            console.log(`Deployer ${s.address} on chain ${chainId}: ${hre.ethers.formatEther(bal)} ETH`);
+            if (bal === 0n) { console.log(`::error::Deployer ${s.address} has no ETH on ${hre.network.name}. Fund it, then push the deploy branch again.`); process.exit(1); }
+          })().catch((e) => { console.error(e); process.exit(1); });
+          EOF
+          npx hardhat run scripts/_balance.cjs --network "$NETWORK"
+          rm scripts/_balance.cjs
+
+      - name: Deploy
+        env:
+          PROMO_DEPLOYER_KEY: ${{ secrets.ARBITRUM_DEPLOYER_KEY }}
+          ARBITRUM_SEPOLIA_RPC: ${{ secrets.ARBITRUM_SEPOLIA_RPC }}
+          ARBITRUM_RPC: ${{ secrets.ARBITRUM_RPC }}
+          DEPLOY_OUTPUT: deployments/${{ env.NETWORK }}.json
+        run: npx hardhat run scripts/deployPromoCredit.cjs --network "$NETWORK"
+
+      - name: Verify on Arbiscan
+        if: ${{ env.ETHERSCAN_API_KEY != '' }}
+        continue-on-error: true
+        env:
+          PROMO_DEPLOYER_KEY: ${{ secrets.ARBITRUM_DEPLOYER_KEY }}
+          ARBITRUM_SEPOLIA_RPC: ${{ secrets.ARBITRUM_SEPOLIA_RPC }}
+          ARBITRUM_RPC: ${{ secrets.ARBITRUM_RPC }}
+        run: |
+          ADDRESS=$(node -p "require('./deployments/${NETWORK}.json').address")
+          END=$(node -p "require('./deployments/${NETWORK}.json').contestEnd")
+          sleep 30  # give Arbiscan time to index the new contract
+          npx hardhat verify --network "$NETWORK" "$ADDRESS" "$END"
+
+      - name: Commit deployment record
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add "deployments/${NETWORK}.json"
+          git commit -m "[deploy-result] PromoCredit on ${NETWORK}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Summary
+        run: |
+          {
+            echo "### PromoCredit deployed on ${NETWORK}"
+            echo '```json'
+            cat "deployments/${NETWORK}.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { activePromo } from '../../config/promoMeta';
+import { EXPLORER_URL, EXPLORER_NAME } from '../../config';
 import { getJson } from '../../promo/api';
 import { usePromoSession } from '../../promo/usePromoSession';
 import { useRequireSignIn } from '../../promo/useRequireSignIn';
@@ -123,8 +124,8 @@ export default function PromoProfile() {
                         <div className="text-right shrink-0">
                           <span className={`text-xs px-3 py-1 rounded-full font-semibold ${chipCls}`}>{chip}</span>
                           {p.txHash && (
-                            <a href={`https://basescan.org/tx/${p.txHash}`} target="_blank" rel="noopener noreferrer"
-                              className="block text-gray-600 text-xs mt-1 hover:text-[#1DA1F2]" onClick={e => e.stopPropagation()}>View on BaseScan</a>
+                            <a href={`${EXPLORER_URL}/tx/${p.txHash}`} target="_blank" rel="noopener noreferrer"
+                              className="block text-gray-600 text-xs mt-1 hover:text-[#1DA1F2]" onClick={e => e.stopPropagation()}>View on {EXPLORER_NAME}</a>
                           )}
                         </div>
                       </div>

@@ -19,9 +19,38 @@ async function main() {
   await promoCredit.waitForDeployment();
 
   const address = await promoCredit.getAddress();
+  const explorers = {
+    8453: "https://basescan.org", 84532: "https://sepolia.basescan.org",
+    42161: "https://arbiscan.io", 421614: "https://sepolia.arbiscan.io",
+  };
+  const { chainId } = await hre.ethers.provider.getNetwork();
+  const explorer = explorers[Number(chainId)];
   console.log("\n✅ PromoCredit deployed to:", address);
+  console.log("   Chain ID:", chainId.toString());
   console.log("   Owner:", deployer.address);
-  console.log("   Set this address in the backend contract config.");
+  if (explorer) console.log("   Explorer:", `${explorer}/address/${address}`);
+  console.log("   Verify:", `npx hardhat verify --network ${hre.network.name} ${address} ${contestEnd}`);
+  console.log("   Set this address as WC_CREDIT_ADDRESS in the backend .env.");
+
+  // CI deploys (.github/workflows/deploy-promo-credit.yml) record the result in the repo.
+  if (process.env.DEPLOY_OUTPUT) {
+    const fs = require("fs");
+    const path = require("path");
+    const tx = promoCredit.deploymentTransaction();
+    const record = {
+      network: hre.network.name,
+      chainId: Number(chainId),
+      address,
+      owner: deployer.address,
+      contestEnd,
+      txHash: tx ? tx.hash : null,
+      explorer: explorer ? `${explorer}/address/${address}` : null,
+      deployedAt: new Date().toISOString(),
+    };
+    fs.mkdirSync(path.dirname(process.env.DEPLOY_OUTPUT), { recursive: true });
+    fs.writeFileSync(process.env.DEPLOY_OUTPUT, JSON.stringify(record, null, 2) + "\n");
+    console.log("   Recorded in", process.env.DEPLOY_OUTPUT);
+  }
 }
 
 main().catch((err) => {
