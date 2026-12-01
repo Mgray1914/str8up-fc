@@ -9,12 +9,12 @@ const Matchcard = ({data}) => {
           <div className="flex justify-center items-center gap-4 mb-6">
               <div className=" h-[58px] w-[58px] border border-[#fff] shadow-[0px_0px_15px_0px_#8C8C8C] rounded-full overflow-hidden">
                   <img src={`${data?.team1?.image}`}
-                   alt="Baltimore Ravens Logo" className="w-full h-full" />
+                   alt={data?.team1?.name || "Team 1"} className="w-full h-full" />
               </div>
               <span className="text-[22px] font-regular">VS</span>
               <div className=" rounded-full h-[58px] w-[58px] border border-[#fff] shadow-[0px_0px_15px_0px_#8C8C8C] overflow-hidden">
                   <img src={`${process.env.NEXT_PUBLIC_IMAGE_URL}${data?.team2?.image}`}
-                   alt="Atlanta Falcons Logo" className="w-full h-full" />
+                   alt={data?.team2?.name || "Team 2"} className="w-full h-full" />
               </div>
           </div>
 

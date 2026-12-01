@@ -20,11 +20,11 @@ import { useGlobalStates } from "../contexts/WalletModalContext";
  const dummyData = [{
             "team1": {
                 "name": "Option 1",
-                "image": "/images/cowboys.svg"
+                "image": "/images/team-placeholder.svg"
             },
             "team2": {
                 "name": "Option 2",
-                "image": "/images/eagles.svg"
+                "image": "/images/team-placeholder.svg"
             },
             "_id": "",
             "category": {
@@ -43,11 +43,11 @@ import { useGlobalStates } from "../contexts/WalletModalContext";
        {
             "team1": {
                 "name": "Option 1",
-                "image": "/images/cowboys.svg"
+                "image": "/images/team-placeholder.svg"
             },
             "team2": {
                 "name": "Option 2",
-                "image": "/images/eagles.svg"
+                "image": "/images/team-placeholder.svg"
             },
             "_id": "",
             "category": {
@@ -66,11 +66,11 @@ import { useGlobalStates } from "../contexts/WalletModalContext";
        {
             "team1": {
                 "name": "Option 1",
-                "image": "/images/cowboys.svg"
+                "image": "/images/team-placeholder.svg"
             },
             "team2": {
                 "name": "Option 2",
-                "image": "/images/eagles.svg"
+                "image": "/images/team-placeholder.svg"
             },
             "_id": "",
             "category": {

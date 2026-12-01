@@ -2,6 +2,8 @@
 
 The Next.js frontend and promo contracts for **Str8Up**, a peer-to-peer sports prediction platform on **Base**. Users connect a wallet, browse matches, make picks against other fans, and track results, the leaderboard and their stock rewards.
 
+Every settled match pays out in tokenized US stocks (Dinari dShares), split 60/40 between the winner and the loser. Stock rewards run on Dinari's sandbox during the free-to-play promo.
+
 **Live:** https://str8upfc.com
 
 ## Features
