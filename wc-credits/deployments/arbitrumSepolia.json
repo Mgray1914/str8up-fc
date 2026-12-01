@@ -1,0 +1,10 @@
+{
+  "network": "arbitrumSepolia",
+  "chainId": 421614,
+  "address": "0x5cd4bE1E4ec96158bf161c2D589622A77B8d9d70",
+  "owner": "0x7cE52671165452aE700b0A2ADCD5eF868dD44F19",
+  "contestEnd": 1826893483,
+  "txHash": "0xe0423de949a119169ab56076ffd93ab5f59c484915caefbe7d67a5699e7a9d79",
+  "explorer": "https://sepolia.arbiscan.io/address/0x5cd4bE1E4ec96158bf161c2D589622A77B8d9d70",
+  "deployedAt": "2026-11-22T14:24:45.513Z"
+}

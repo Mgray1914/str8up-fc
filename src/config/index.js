@@ -3,3 +3,8 @@ export const STR8_TOKEN_ADDRESS =  process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ADDRES
 
 export const RPC_URL= process.env.NEXT_PUBLIC_BASE_RPC_URL || "https://polygon-amoy.gateway.tenderly.co"
 export const BASE_CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID) || 8453
+
+// Block explorer for promo transaction links. Defaults to BaseScan; the Arbitrum
+// deployment sets https://arbiscan.io + "Arbiscan" (Sepolia: https://sepolia.arbiscan.io).
+export const EXPLORER_URL = (process.env.NEXT_PUBLIC_EXPLORER_URL || "https://basescan.org").replace(/\/$/, "")
+export const EXPLORER_NAME = process.env.NEXT_PUBLIC_EXPLORER_NAME || "BaseScan"
